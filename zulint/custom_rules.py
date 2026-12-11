@@ -29,8 +29,8 @@ class RuleList:
     ) -> None:
         self.langs = langs
         self.rules = rules
-        # Exclude the files in this folder from rules
-        self.exclude_files_in = "\\"
+        # Exclude files whose paths start with this prefix.
+        self.exclude_files_in = exclude_files_in
         self.verbose = False
 
     def get_rules_applying_to_fn(self, fn: str, rules: Sequence[Rule]) -> List[Rule]:
@@ -188,7 +188,10 @@ class RuleList:
         for lang in self.langs:
             color = next(colors)
             for fn in by_lang[lang]:
-                if fn.startswith(self.exclude_files_in) or ("custom_check.py" in fn):
+                if (
+                    self.exclude_files_in is not None
+                    and fn.startswith(self.exclude_files_in)
+                ) or ("custom_check.py" in fn):
                     # This is a bit of a hack, but it generally really doesn't
                     # work to check the file that defines all the things to check for.
                     #
